@@ -1252,6 +1252,38 @@ body.thumbs #thumbsUp {
   color: #bd3535;
   border: 1px solid #efb1b1;
 }
+
+.draft-notice {
+  margin: 20px 0;
+  padding: 20px;
+  background-color: #f4f3ff;
+  border: 1px solid #6c5fff;
+  border-radius: 12px;
+}
+
+.draft-notice p {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.draft-notice button {
+  padding: 10px 18px;
+  background-color: #9656fd;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.draft-notice button:hover {
+  background-color: #7740d4;
+}
+
+.draft-notice button:focus-visible {
+  outline: 3px solid #3558f5;
+  outline-offset: 4px;
+}
+
 /*웹페이지가 표시되는 가로 폭이 768px 이하일 때만 적용*/
 @media (max-width: 768px) {
 .menu-toggle {

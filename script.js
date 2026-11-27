@@ -286,6 +286,8 @@ async function handleSubscribeConfirm(event) {
 
     isSubcribed = true;
     submitCount += 1;
+    localStorage.removeItem("subscribe-draft");
+    subscribeDraftNotice.hidden = true;
 
     subscribeSteps[2].hidden = true;
 
@@ -974,7 +976,6 @@ accordionQuestions.forEach(function(question) {
   question.addEventListener("click", function() {
 
     const accordionAnswer = question.nextElementSibling;
-
     const isOpen = accordionAnswer.classList.contains("is-open");
 
     accordionAnswers.forEach(function(answer) {
@@ -992,3 +993,251 @@ accordionQuestions.forEach(function(question) {
 
   });
 });
+
+const subscribeDraftNotice = document.querySelector("#subscribe-draft-notice");
+const subscribeDraftReset = document.querySelector("#subscribe-draft-reset");
+
+function saveSubscribeDraft() {
+
+  const currentStep = Array.from(subscribeSteps).findIndex(function (step) {return !step.hidden;});
+  const selectedChoice = Array.from(descriptionChoices).find(function (choice) {return choice.checked;});
+  const draft = {
+    gameName: gameNameInput.value,
+    gameGenre: gameGenreInput.value,
+    gameDescription: gameDescriptionInput.value,
+    email: emailInput.value,
+    descriptionChoice: selectedChoice ? selectedChoice.value : "no", step: currentStep >= 0 ? currentStep + 1 : 1
+  };
+
+  localStorage.setItem(
+    "subscribe-draft",
+    JSON.stringify(draft)
+  );
+}
+
+function restoreSubscribeDraft() {
+
+  const savedDraft = localStorage.getItem("subscribe-draft");
+
+  if (!savedDraft) {
+    return;
+  }
+
+  try {
+    const draft = JSON.parse(savedDraft);
+
+    gameNameInput.value = draft.gameName || "";
+    gameGenreInput.value = draft.gameGenre || "";
+    gameDescriptionInput.value = draft.gameDescription || "";
+    emailInput.value = draft.email || "";
+
+    descriptionChoices.forEach(function (choice) {
+      choice.checked = choice.value === draft.descriptionChoice;
+    });
+
+    updateDescriptionChoice();
+    updateDescriptionCount();
+
+    subscribeSteps.forEach(function (step) {
+      step.hidden = true;
+    });
+
+    const savedStep = Number(draft.step);
+    const stepIndex = Number.isInteger(savedStep) && savedStep >= 1 && savedStep <= subscribeSteps.length ? savedStep - 1 : 0;
+
+    subscribeSteps[stepIndex].hidden = false;
+
+    if (stepIndex === 2) {
+      reviewGameName.textContent = gameNameInput.value.trim();
+      reviewGameGenre.textContent = gameGenreInput.value.trim();
+      reviewGameDescription.textContent = gameDescriptionInput.disabled ? "추가 설명 없음" : gameDescriptionInput.value.trim();
+
+      reviewEmail.textContent = emailInput.value.trim();
+    }
+
+    subscribeDraftNotice.hidden = false;
+
+  } catch (error) {
+    console.error("게임 추천 임시 저장 내용을 복구하지 못했습니다.", error);
+    localStorage.removeItem("subscribe-draft");
+  }
+}
+
+subscribeForm.addEventListener("input", saveSubscribeDraft);
+subscribeForm.addEventListener("change", saveSubscribeDraft);
+
+subscribeDraftReset.addEventListener("click", function () {
+
+  localStorage.removeItem("subscribe-draft");
+  subscribeForm.reset();
+
+  updateDescriptionChoice();
+  updateDescriptionCount();
+
+  subscribeSteps.forEach(function (step) {
+    step.hidden = true;
+  });
+
+  subscribeSteps[0].hidden = false;
+
+  const inputs = subscribeForm.querySelectorAll("input, textarea");
+
+  inputs.forEach(function (input) {
+    input.classList.remove("is-valid", "is-invalid");
+    input.removeAttribute("aria-invalid");
+  });
+
+  subscribeForm.querySelectorAll(".error-message").forEach(
+    function (message) {
+      message.textContent = "";
+    }
+  );
+
+  subscribeDraftNotice.hidden = true;
+  subscribeMessage.textContent = "게임 정보를 입력한 뒤 신청해주세요.";
+});
+
+const reviewDraftNotice = document.querySelector("#review-draft-notice");
+const reviewDraftReset = document.querySelector("#review-draft-reset");
+
+function saveReviewDraft() {
+
+  const currentStep = Array.from(steps).findIndex(
+    function (step) {
+      return !step.hidden;
+    }
+  );
+
+  const selectedScore = Array.from(scoreboard).find(
+    function (star) {
+      return star.checked;
+    }
+  );
+
+  const draft = {
+    reviewTitle: reviewTitle.value,
+    score: selectedScore ? selectedScore.value : "",
+    recommend: summaryRecommend.textContent,
+    step: currentStep >= 0 ? currentStep + 1 : 1,
+    flowStarted: !recordingFlow.hidden
+  };
+
+  localStorage.setItem(
+    "review-draft",
+    JSON.stringify(draft)
+  );
+}
+
+function restoreReviewDraft() {
+
+  const savedDraft = localStorage.getItem("review-draft");
+
+  if (!savedDraft) {
+    return;
+  }
+
+  try {
+    const draft = JSON.parse(savedDraft);
+
+    reviewTitle.value = draft.reviewTitle || "";
+
+    scoreboard.forEach(function (star) {
+      star.checked = star.value === String(draft.score);
+    });
+
+    summaryReview.textContent = draft.reviewTitle || "";
+    summaryRecommend.textContent = draft.recommend || "";
+
+    if (draft.score) {
+      summaryScoreboard.textContent = draft.score + "점";
+      scoreMessage.textContent = draft.score + "점을 선택하셨습니다!";
+    }
+
+    if (draft.flowStarted) {
+
+      recordingFlow.hidden = false;
+
+      steps.forEach(function (step) {
+        step.hidden = true;
+      });
+
+      const savedStep = Number(draft.step);
+      const stepIndex = Number.isInteger(savedStep) && savedStep >= 1 && savedStep <= 4 ? savedStep - 1 : 0;
+
+      steps[stepIndex].hidden = false;
+
+      if (stepIndex === 3) {
+        summaryScoreboard.textContent =draft.score ? draft.score + "점" : "";
+      }
+    }
+
+    reviewDraftNotice.hidden = false;
+
+  } catch (error) {
+    console.error("후기 임시 저장 내용을 복구하지 못했습니다.", error);
+    localStorage.removeItem("review-draft");
+  }
+}
+
+[
+  subscribeNext,
+  subscribePrev,
+  subscribeReview,
+  subscribeReviewPrev
+].forEach(function (button) {
+  button.addEventListener("click", saveSubscribeDraft);
+});
+
+[ recordingConfirm,
+  titleNext,
+  scoreNext,
+  recommendAgree,
+  recommendDisagree,
+  summaryPrev
+].forEach(function (button) {
+  button.addEventListener("click", saveReviewDraft);
+});
+
+finishButton.addEventListener("click", function () {
+  localStorage.removeItem("review-draft");
+  reviewDraftNotice.hidden = true;
+});
+
+restartButton.addEventListener("click", function () {
+  localStorage.removeItem("review-draft");
+  reviewDraftNotice.hidden = true;
+});
+
+reviewTitle.addEventListener("input", saveReviewDraft);
+
+scoreboard.forEach(function (star) {
+  star.addEventListener("change", saveReviewDraft);
+});
+
+reviewDraftReset.addEventListener("click", function () {
+
+  localStorage.removeItem("review-draft");
+
+  reviewTitle.value = "";
+
+  scoreboard.forEach(function (star) {
+    star.checked = false;
+  });
+
+  titleError.textContent = "";
+  scoreMessage.textContent = "별점을 선택해주세요.";
+  summaryReview.textContent = "";
+  summaryScoreboard.textContent = "";
+  summaryRecommend.textContent = "";
+
+  steps.forEach(function (step) {
+    step.hidden = true;
+  });
+
+  steps[0].hidden = false;
+  recordingFlow.hidden = true;
+  reviewDraftNotice.hidden = true;
+});
+
+restoreSubscribeDraft();
+restoreReviewDraft();
