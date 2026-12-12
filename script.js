@@ -493,20 +493,37 @@ deleteRecommendationDialog.addEventListener("close", function () {
   selectedRecommendationId = null;
 });
 
+
 function renderRecommendations(list) {
   recommendationList.innerHTML = "";
 
   recommendationCount.textContent =
     `총 ${list.length}개의 추천 게임`;
 
-  if (list.length === 0) {
-    recommendationEmpty.hidden = false;
+  // 전체 추천 기록이 없는 경우
+  if (recommendations.length === 0) {
+    recommendationEmpty.textContent =
+      "아직 추천한 게임이 없습니다.";
+
     recommendationList.appendChild(recommendationEmpty);
     return;
   }
 
-  recommendationEmpty.hidden = true;
+  // 전체 기록은 있지만 선택한 필터의 결과가 없는 경우
+  if (list.length === 0) {
+    if (currentFilter === "completed") {
+      recommendationEmpty.textContent =
+        "작성 완료된 추천이 없습니다.";
+    } else if (currentFilter === "pending") {
+      recommendationEmpty.textContent =
+        "검토 중인 추천이 없습니다.";
+    }
 
+    recommendationList.appendChild(recommendationEmpty);
+    return;
+  }
+
+  // 표시할 기록이 있는 경우
   list.forEach(function (recommendation) {
     const card = createRecommendationCard(recommendation);
     recommendationList.appendChild(card);
@@ -528,6 +545,14 @@ function filterRecommendations() {
     });
   }
 
+  // 선택된 필터의 상태를 접근성 속성에도 반영
+  filterButtons.forEach(function (button) {
+    const isSelected = button.dataset.filter === currentFilter;
+
+    button.classList.toggle("is-active", isSelected);
+    button.setAttribute("aria-pressed", String(isSelected));
+  });
+
   renderRecommendations(filteredRecommendations);
 }
 
@@ -535,17 +560,12 @@ filterButtons.forEach(function (button) {
   button.addEventListener("click", function () {
     currentFilter = button.dataset.filter;
 
-    filterButtons.forEach(function (filterButton) {
-      filterButton.classList.remove("is-active");
-    });
-
-    button.classList.add("is-active");
-
     filterRecommendations();
   });
 });
 
 filterRecommendations();
+
 
 const thumbsUp = document.querySelector("#thumbsUp");
 const commet = document.querySelector("#commet");
