@@ -383,6 +383,11 @@ function handleNewRecommendation() {
     "게임 정보를 입력한 뒤 신청해주세요.";
 
   subscribeMessage.classList.remove("is-success");
+
+  document.querySelector("#subscribe").scrollIntoView({
+  behavior: "smooth",
+  block: "center"
+});
 }
 
 newRecommendation.addEventListener("click", handleNewRecommendation);
