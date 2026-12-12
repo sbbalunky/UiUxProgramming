@@ -24,7 +24,7 @@
 새 게임 추천을 누르면 새 게임 추천 입력 창으로, 내 추천 게임 확인을 누르면 내 추천 게임 창으로 시점이 옮겨집니다.
 - 수정 전후 화면 링크
 수정전: https://github.com/sbbalunky/UiUxProgramming/commit/0960253?utm_source=chatgpt.com
-수정후:https://github.com/sbbalunky/UiUxProgramming/commit/c726414?utm_source=chatgpt.com
+수정후: https://github.com/sbbalunky/UiUxProgramming/commit/8e1af6dcd94e0eb21c93102b07a2748816352169
 
 1. 마지막으로 확인한 내용
 - 배포 주소에서 대표 과업을 끝까지 해 본 결과
